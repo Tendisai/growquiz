@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inaya's Math Quiz 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --purple: #c084fc;
+    --yellow: #fbbf24;
+    --green: #4ade80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #bae6fd 0%, #d1fae5 60%, #86efac 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 16px 40px;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.1rem;
+    background: linear-gradient(135deg, #ff6b9d, #9333ea);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p { color: #166534; font-weight: 800; font-size: 0.85rem; margin-top: 2px; }
+
+  /* ── GARDEN ── */
+  .garden-wrap {
+    width: 100%;
+    max-width: 580px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .sky {
+    width: 100%; height: 160px;
+    background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 60%, #d1fae5 100%);
+    position: relative; overflow: hidden;
+  }
+
+  /* Sun */
+  .sun {
+    position: absolute; top: 14px; right: 22px;
+    width: 44px; height: 44px;
+    background: radial-gradient(circle, #fef08a, #facc15);
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px rgba(253,224,71,0.25), 0 0 0 16px rgba(253,224,71,0.12);
+    animation: pulse-sun 3s ease-in-out infinite;
+  }
+  .sun-ray {
+    position: absolute; top: 50%; left: 50%;
+    width: 3px; height: 14px;
+    background: #facc15;
+    border-radius: 2px;
+    transform-origin: bottom center;
+    opacity: 0.6;
+  }
+  @keyframes pulse-sun { 0%,100%{box-shadow:0 0 0 8px rgba(253,224,71,0.25),0 0 0 16px rgba(253,224,71,0.12)} 50%{box-shadow:0 0 0 12px rgba(253,224,71,0.35),0 0 0 22px rgba(253,224,71,0.18)} }
+
+  /* Clouds */
+  .cloud { position: absolute; }
+  .cloud-body {
+    background: white;
+    border-radius: 50px;
+    position: relative;
+    opacity: 0.9;
+  }
+  .cloud-body::before, .cloud-body::after {
+    content: ''; position: absolute;
+    background: white; border-radius: 50%;
+  }
+  .c1 { top: 28px; left: 20px; animation: drift 20s ease-in-out infinite alternate; }
+  .c1 .cloud-body { width: 80px; height: 26px; }
+  .c1 .cloud-body::before { width: 38px; height: 38px; top: -18px; left: 10px; }
+  .c1 .cloud-body::after  { width: 28px; height: 28px; top: -12px; left: 38px; }
+  .c2 { top: 50px; left: 52%; animation: drift 26s ease-in-out infinite alternate-reverse; }
+  .c2 .cloud-body { width: 60px; height: 20px; }
+  .c2 .cloud-body::before { width: 28px; height: 28px; top: -14px; left: 8px; }
+  .c2 .cloud-body::after  { width: 20px; height: 20px; top: -8px; left: 28px; }
+  @keyframes drift { from{transform:translateX(0)} to{transform:translateX(18px)} }
+
+  /* Ground */
+  .ground {
+    width: 100%; height: 56px;
+    background: linear-gradient(180deg, #713f12 0%, #92400e 100%);
+    position: relative;
+  }
+  .grass {
+    position: absolute; top: 0; left: 0; right: 0; height: 14px;
+    background: linear-gradient(180deg, #4ade80, #16a34a);
+  }
+
+  /* Flowers row - absolutely positioned spanning sky+ground */
+  .flowers-row {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 216px; /* sky 160 + ground 56 */
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  .flower-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 38px;
+    height: 200px;
+    position: relative;
+  }
+
+  /* Seed bump */
+  .seed {
+    position: absolute;
+    bottom: 16px;
+    width: 8px; height: 5px;
+    background: #78350f;
+    border-radius: 50%;
+    transition: opacity 0.4s;
+  }
+
+  /* Stem */
+  .stem {
+    position: absolute;
+    bottom: 16px;
+    width: 4px;
+    background: linear-gradient(180deg, #86efac, #15803d);
+    border-radius: 3px;
+    height: 0;
+    transition: height 0.9s cubic-bezier(0.34,1.3,0.64,1);
+    transform-origin: bottom;
+  }
+
+  /* Leaves */
+  .leaf-l, .leaf-r {
+    position: absolute;
+    width: 13px; height: 7px;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.5s 0.3s, transform 0.5s 0.3s;
+  }
+  .leaf-l { background: #4ade80; transform-origin: right center; left: -11px; }
+  .leaf-r { background: #4ade80; transform-origin: left  center; right: -11px; }
+
+  /* Bud (small round before full bloom) */
+  .bud {
+    position: absolute;
+    width: 10px; height: 12px;
+    border-radius: 50% 50% 40% 40%;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.4s, transform 0.5s cubic-bezier(0.34,1.4,0.64,1);
+  }
+
+  /* Bloom */
+  .bloom {
+    position: absolute;
+    width: 30px; height: 30px;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.5s, transform 0.6s cubic-bezier(0.34,1.4,0.64,1);
+  }
+  .petal {
+    position: absolute;
+    width: 9px; height: 15px;
+    border-radius: 50% 50% 0 0;
+    top: 50%; left: 50%;
+    transform-origin: bottom center;
+  }
+  .petal:nth-child(1){transform:translate(-50%,-100%) rotate(0deg)}
+  .petal:nth-child(2){transform:translate(-50%,-100%) rotate(45deg)}
+  .petal:nth-child(3){transform:translate(-50%,-100%) rotate(90deg)}
+  .petal:nth-child(4){transform:translate(-50%,-100%) rotate(135deg)}
+  .petal:nth-child(5){transform:translate(-50%,-100%) rotate(180deg)}
+  .petal:nth-child(6){transform:translate(-50%,-100%) rotate(225deg)}
+  .petal:nth-child(7){transform:translate(-50%,-100%) rotate(270deg)}
+  .petal:nth-child(8){transform:translate(-50%,-100%) rotate(315deg)}
+  .bloom-center {
+    position: absolute; width: 11px; height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fef08a, #fbbf24);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 5px 2px rgba(251,191,36,0.5);
+  }
+
+  /* Petal colours per slot */
+  .flower-slot:nth-child(1)  .petal,.flower-slot:nth-child(1) .bud{background:#fb7185}
+  .flower-slot:nth-child(2)  .petal,.flower-slot:nth-child(2) .bud{background:#c084fc}
+  .flower-slot:nth-child(3)  .petal,.flower-slot:nth-child(3) .bud{background:#fb923c}
+  .flower-slot:nth-child(4)  .petal,.flower-slot:nth-child(4) .bud{background:#38bdf8}
+  .flower-slot:nth-child(5)  .petal,.flower-slot:nth-child(5) .bud{background:#4ade80}
+  .flower-slot:nth-child(6)  .petal,.flower-slot:nth-child(6) .bud{background:#f472b6}
+  .flower-slot:nth-child(7)  .petal,.flower-slot:nth-child(7) .bud{background:#a78bfa}
+  .flower-slot:nth-child(8)  .petal,.flower-slot:nth-child(8) .bud{background:#fb923c}
+  .flower-slot:nth-child(9)  .petal,.flower-slot:nth-child(9) .bud{background:#34d399}
+  .flower-slot:nth-child(10) .petal,.flower-slot:nth-child(10) .bud{background:#f43f5e}
+
+  @keyframes sway {
+    0%,100%{transform:scale(1.1) rotate(-5deg)}
+    50%    {transform:scale(1.1) rotate(5deg)}
+  }
+  .sway { animation: sway 2.8s ease-in-out infinite; }
+
+  /* ── QUIZ CARD ── */
+  .card {
+    background: white;
+    border-radius: 26px;
+    padding: 24px 26px 22px;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.11);
+    text-align: center;
+    width: 100%; max-width: 480px;
+    animation: pop-in 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes pop-in { from{transform:scale(0.88);opacity:0} to{transform:scale(1);opacity:1} }
+
+  .score-row {
+    display: flex; justify-content: space-between;
+    font-weight: 900; font-size: 0.8rem; color: #9333ea; margin-bottom: 6px;
+  }
+  .progress-wrap {
+    background: #e9d5ff; border-radius: 99px; height: 10px;
+    margin-bottom: 18px; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg,#ff6b9d,#c084fc);
+    border-radius: 99px; transition: width 0.5s;
+  }
+  .q-label { font-size: 0.72rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #c084fc; margin-bottom: 6px; }
+  .question { font-family: 'Fredoka One', cursive; font-size: 2.9rem; color: #4c1d95; margin-bottom: 18px; }
+  .answer-input {
+    width: 120px; font-family: 'Fredoka One', cursive; font-size: 2rem;
+    text-align: center; border: 3px solid #e9d5ff; border-radius: 14px;
+    padding: 8px 10px; color: #4c1d95; outline: none;
+    display: block; margin: 0 auto 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  .answer-input::-webkit-outer-spin-button,
+  .answer-input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .answer-input:focus{border-color:#c084fc;box-shadow:0 0 0 4px rgba(192,132,252,0.2)}
+  .answer-input.correct{border-color:#4ade80;background:#f0fdf4;color:#065f46}
+  .answer-input.wrong{border-color:#fb7185;background:#fff1f2;color:#9f1239;animation:shake 0.4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+
+  .feedback{min-height:26px;font-size:0.95rem;font-weight:800;margin-bottom:12px}
+  .feedback.correct{color:#16a34a}
+  .feedback.wrong{color:#e11d48}
+
+  .btn{font-family:'Fredoka One',cursive;font-size:1.05rem;padding:10px 30px;border:none;border-radius:99px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-submit{background:linear-gradient(135deg,#ff6b9d,#c084fc);color:white;box-shadow:0 5px 18px rgba(192,132,252,0.4)}
+  .btn-next{background:linear-gradient(135deg,#fbbf24,#fb923c);color:white;box-shadow:0 5px 18px rgba(251,191,36,0.4);display:none}
+
+  /* Results */
+  .results{
+    background:white;border-radius:26px;padding:34px 26px;
+    box-shadow:0 10px 36px rgba(0,0,0,0.11);
+    text-align:center;width:100%;max-width:480px;
+    display:none;animation:pop-in 0.35s cubic-bezier(0.175,0.885,0.32,1.275)
+  }
+  .trophy{font-size:4rem;margin-bottom:4px}
+  .results h2{font-family:'Fredoka One',cursive;font-size:1.9rem;background:linear-gradient(135deg,#ff6b9d,#9333ea);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+  .final-score{font-family:'Fredoka One',cursive;font-size:3.4rem;color:#4c1d95;margin:8px 0}
+  .result-msg{font-weight:700;color:#7c3aed;font-size:0.98rem;margin-bottom:22px;line-height:1.5}
+  .btn-restart{background:linear-gradient(135deg,#ff6b9d,#c084fc);color:white;box-shadow:0 5px 18px rgba(192,132,252,0.4)}
+
+  /* Confetti */
+  .confetti-piece{position:fixed;border-radius:2px;animation:fall linear forwards;pointer-events:none;z-index:999}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  .sparkle{position:fixed;pointer-events:none;z-index:998;font-size:1.3rem;animation:sparkle-up 0.9s ease forwards}
+  @keyframes sparkle-up{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(1.4)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌸 Inaya's Math Quiz! 🌸</h1>
+  <p>Answer correctly to grow your garden!</p>
+</div>
+
+<!-- GARDEN SCENE -->
+<div class="garden-wrap">
+  <div class="sky">
+    <div class="sun">
+      <!-- sun rays -->
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(0deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(45deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(90deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(135deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(180deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(225deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(270deg) translateY(-4px)"></div>
+      <div class="sun-ray" style="transform:translate(-50%,-100%) rotate(315deg) translateY(-4px)"></div>
+    </div>
+    <div class="cloud c1"><div class="cloud-body"></div></div>
+    <div class="cloud c2"><div class="cloud-body"></div></div>
+  </div>
+  <div class="ground"><div class="grass"></div></div>
+  <div class="flowers-row" id="flowers-row"></div>
+</div>
+
+<!-- QUIZ CARD -->
+<div class="card" id="quiz-card">
+  <div class="score-row">
+    <span id="q-counter">Question 1 of 10</span>
+    <span id="score-display">🌸 0 correct</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress" style="width:10%"></div></div>
+  <div class="q-label">What is...</div>
+  <div class="question" id="question-text">? × ? = ?</div>
+  <input class="answer-input" id="answer-input" type="number" placeholder="?" autofocus>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn btn-submit" id="btn-submit" onclick="checkAnswer()">Check ✓</button>
+  <button class="btn btn-next"   id="btn-next"   onclick="nextQuestion()">Next →</button>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results-screen">
+  <div class="trophy" id="trophy-emoji">🏆</div>
+  <h2>Quiz Complete!</h2>
+  <div class="final-score" id="final-score">0/10</div>
+  <p class="result-msg" id="result-msg"></p>
+  <button class="btn btn-restart" onclick="restartQuiz()">Try Again 🔄</button>
+</div>
+
+<script>
+const TOTAL = 10;
+let questions = [], current = 0, score = 0, answered = false;
+
+// ── Flower stage config ──
+// 10 stages total, one per correct answer (across ALL flowers simultaneously)
+// Stage 0: seed visible, no stem
+// Stage 1: tiny stem sprout (10px)
+// Stage 2: stem 25px
+// Stage 3: stem 45px, leaves start
+// Stage 4: stem 65px, leaves visible
+// Stage 5: stem 85px, bud appears
+// Stage 6: stem 100px, bud grows
+// Stage 7: stem 112px, bloom starts opening (small)
+// Stage 8: stem 120px, bloom half open
+// Stage 9: stem 126px, bloom full, sway
+// Stage 10: full glory
+
+const STEM_HEIGHTS  = [0, 10, 25, 45, 65, 82, 96, 108, 116, 122, 128];
+const LEAF_VISIBLE  = 3;   // stage at which leaves appear
+const BUD_VISIBLE   = 5;   // stage bud appears
+const BLOOM_VISIBLE = 7;   // stage bloom opens
+const FULL_BLOOM    = 10;
+
+function generateQuestions() {
+  const qs = [], pairs = new Set();
+  while (qs.length < TOTAL) {
+    const a = Math.floor(Math.random()*10)+1;
+    const b = Math.floor(Math.random()*10)+1;
+    const key = `${Math.min(a,b)}-${Math.max(a,b)}`;
+    if (!pairs.has(key)) { pairs.add(key); qs.push({a,b,answer:a*b}); }
+  }
+  return qs;
+}
+
+function buildGarden() {
+  const row = document.getElementById('flowers-row');
+  row.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'flower-slot';
+    slot.id = `fs-${i}`;
+    slot.dataset.stage = '0';
+
+    // seed
+    const seed = document.createElement('div');
+    seed.className = 'seed'; seed.id = `seed-${i}`;
+
+    // stem
+    const stem = document.createElement('div');
+    stem.className = 'stem'; stem.id = `stem-${i}`;
+
+    // leaves inside stem so they follow stem height
+    const leafL = document.createElement('div');
+    leafL.className = 'leaf-l'; leafL.id = `leafL-${i}`;
+    const leafR = document.createElement('div');
+    leafR.className = 'leaf-r'; leafR.id = `leafR-${i}`;
+    stem.appendChild(leafL); stem.appendChild(leafR);
+
+    // bud
+    const bud = document.createElement('div');
+    bud.className = 'bud'; bud.id = `bud-${i}`;
+
+    // bloom
+    const bloom = document.createElement('div');
+    bloom.className = 'bloom'; bloom.id = `bloom-${i}`;
+    for (let p=0;p<8;p++) {
+      const petal = document.createElement('div'); petal.className='petal'; bloom.appendChild(petal);
+    }
+    const centre = document.createElement('div'); centre.className='bloom-center'; bloom.appendChild(centre);
+
+    slot.appendChild(seed);
+    slot.appendChild(stem);
+    slot.appendChild(bud);
+    slot.appendChild(bloom);
+    row.appendChild(slot);
+  }
+}
+
+let gardenStage = 0;
+
+function advanceGarden() {
+  gardenStage = Math.min(gardenStage + 1, FULL_BLOOM);
+  for (let i = 0; i < TOTAL; i++) updateFlower(i, gardenStage);
+}
+
+function updateFlower(i, stage) {
+  const stemEl  = document.getElementById(`stem-${i}`);
+  const seedEl  = document.getElementById(`seed-${i}`);
+  const leafLEl = document.getElementById(`leafL-${i}`);
+  const leafREl = document.getElementById(`leafR-${i}`);
+  const budEl   = document.getElementById(`bud-${i}`);
+  const bloomEl = document.getElementById(`bloom-${i}`);
+
+  const stemH = STEM_HEIGHTS[stage] || 0;
+
+  // Seed fades out
+  seedEl.style.opacity = stage >= 1 ? '0' : '0.6';
+
+  // Stem
+  stemEl.style.height = stemH + 'px';
+
+  // Leaves — position at ~45% up stem
+  if (stage >= LEAF_VISIBLE) {
+    const leafY = Math.round(stemH * 0.45);
+    leafLEl.style.bottom = leafY + 'px';
+    leafREl.style.bottom = leafY + 'px';
+    leafLEl.style.opacity = '1'; leafLEl.style.transform = 'scale(1)';
+    leafREl.style.opacity = '1'; leafREl.style.transform = 'scale(1)';
+  }
+
+  // Bud — sits on top of stem
+  budEl.style.bottom = (16 + stemH) + 'px';
+  if (stage >= BUD_VISIBLE && stage < BLOOM_VISIBLE) {
+    const budScale = Math.min(1, (stage - BUD_VISIBLE + 1) / 2);
+    budEl.style.opacity = String(budScale);
+    budEl.style.transform = `scale(${budScale})`;
+  } else if (stage >= BLOOM_VISIBLE) {
+    // bud hides when bloom opens
+    budEl.style.opacity = '0'; budEl.style.transform = 'scale(0)';
+  }
+
+  // Bloom
+  bloomEl.style.bottom = (16 + stemH - 14) + 'px';
+  if (stage >= BLOOM_VISIBLE) {
+    const bloomScale = Math.min(1.1, 0.4 + ((stage - BLOOM_VISIBLE) / (FULL_BLOOM - BLOOM_VISIBLE)) * 0.7);
+    bloomEl.style.opacity = String(Math.min(1, bloomScale));
+    bloomEl.style.transform = `scale(${bloomScale})`;
+    if (stage >= FULL_BLOOM) bloomEl.classList.add('sway');
+  }
+}
+
+// ── Quiz ──
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById('question-text').textContent = `${q.a} × ${q.b} = ?`;
+  document.getElementById('q-counter').textContent = `Question ${current+1} of ${TOTAL}`;
+  document.getElementById('progress').style.width = `${((current+1)/TOTAL)*100}%`;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  const inp = document.getElementById('answer-input');
+  inp.value = ''; inp.className = 'answer-input'; inp.disabled = false;
+  document.getElementById('btn-submit').style.display = 'inline-block';
+  document.getElementById('btn-next').style.display = 'none';
+  answered = false;
+  setTimeout(() => inp.focus(), 50);
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const inp = document.getElementById('answer-input');
+  const val = parseInt(inp.value);
+  if (isNaN(val) || inp.value.trim() === '') { inp.focus(); return; }
+  answered = true; inp.disabled = true;
+
+  const correct = questions[current].answer;
+  const fb = document.getElementById('feedback');
+
+  if (val === correct) {
+    score++;
+    inp.className = 'answer-input correct';
+    fb.textContent = '🌸 Correct! Your garden is growing!';
+    fb.className = 'feedback correct';
+    advanceGarden();
+    spawnSparkles();
+  } else {
+    inp.className = 'answer-input wrong';
+    fb.textContent = `Not quite — the answer is ${correct}! 💡`;
+    fb.className = 'feedback wrong';
+  }
+
+  document.getElementById('score-display').textContent = `🌸 ${score} correct`;
+  document.getElementById('btn-submit').style.display = 'none';
+  const nb = document.getElementById('btn-next');
+  nb.style.display = 'inline-block';
+  nb.textContent = current < TOTAL-1 ? 'Next →' : 'See Results 🌺';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= TOTAL) { showResults(); return; }
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none'; void card.offsetWidth;
+  card.style.animation = 'pop-in 0.35s cubic-bezier(0.175,0.885,0.32,1.275)';
+  loadQuestion();
+}
+
+function showResults() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = `${score}/${TOTAL}`;
+  const pct = score/TOTAL;
+  let emoji, msg;
+  if      (pct===1)    { emoji='🌺'; msg='PERFECT score! Your whole garden is in full bloom, Inaya! You\'re a multiplication superstar! 🌟'; }
+  else if (pct>=0.8)   { emoji='🌸'; msg=`Amazing! ${score} out of 10 — almost a full garden! So close! 💪`; }
+  else if (pct>=0.6)   { emoji='🌷'; msg=`Well done, Inaya! ${score} out of 10 — your flowers are really growing! 😊`; }
+  else if (pct>=0.4)   { emoji='🌱'; msg=`Good try! ${score} out of 10 — keep practising to fill your garden! 🌈`; }
+  else                 { emoji='🌿'; msg=`Keep going, Inaya! ${score} out of 10 — every seed needs time! 💚`; }
+  document.getElementById('trophy-emoji').textContent = emoji;
+  document.getElementById('result-msg').textContent = msg;
+  if (pct >= 0.5) launchConfetti();
+}
+
+function spawnSparkles() {
+  ['🌸','✨','🌺'].forEach((em, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'sparkle';
+      el.textContent = em;
+      el.style.left = (20 + Math.random()*60) + 'vw';
+      el.style.top  = '55vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }, i * 180);
+  });
+}
+
+function launchConfetti() {
+  const colors = ['#ff6b9d','#c084fc','#fbbf24','#4ade80','#60a5fa','#fb7185'];
+  for (let i=0;i<90;i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random()*100+'vw';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.width  = (7+Math.random()*8)+'px';
+      el.style.height = (7+Math.random()*8)+'px';
+      el.style.animationDuration = (1.6+Math.random()*2.2)+'s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),4500);
+    }, i*28);
+  }
+}
+
+function restartQuiz() {
+  score=0; current=0; gardenStage=0;
+  questions = generateQuestions();
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('score-display').textContent = '🌸 0 correct';
+  buildGarden();
+  loadQuestion();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter') {
+    if (!answered) checkAnswer();
+    else if (document.getElementById('btn-next').style.display!=='none') nextQuestion();
+  }
+});
+
+// Init
+questions = generateQuestions();
+buildGarden();
+loadQuestion();
+</script>
+</body>
+</html>
